@@ -8,6 +8,19 @@ button{cursor:pointer;color:inherit;font:inherit;border:none;background:none;pad
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.meter{height:9px;background:#080a26;border-radius:20px;overflow:hidden;flex:1}.meter div{height:100%;background:linear-gradient(90deg,#fe46af,#ffd875)}
 .panel{background:#100e30eb;border:1px solid #9082dd70;border-radius:18px;padding:12px}.sprite{width:100px;aspect-ratio:1;flex:none;background:url(../characters/aria.png) 50% 0/300% 200%}.rei{background-image:url(../characters/rei.png);background-position:100% 100%;width:75%;margin:auto;filter:drop-shadow(0 0 20px #3bdcff55)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.orb{aspect-ratio:1;width:100%;border-radius:50%;border:2px solid #afecff;position:relative;background:radial-gradient(ellipse at 30% 15%,white,transparent 16%),radial-gradient(circle at 50% 70%,#ff93ef,#7742cf 48%,#241861 67%,#64f6ff);box-shadow:0 0 12px #55deff44,inset 0 -5px 8px #7efaff;display:grid;place-items:center}.orb:before{content:'';position:absolute;width:106%;height:12%;background:linear-gradient(#fff3ae,#e99537,#fff4bc);border-radius:5px}.orb b{z-index:1;background:#22134f;border:2px solid #ffdb89;border-radius:50%;width:55%;aspect-ratio:1;display:grid;place-items:center;font-size:19px}.held{border-color:gold;box-shadow:0 0 14px gold;color:gold}.gone{background:#0d0c25;border-radius:50%;color:#a099c4;aspect-ratio:1}.prizes{gap:5px;margin-top:10px}.prizes span{padding:6px 0;border-radius:5px;background:#1a2450;color:#9feaff;font-size:13px}.prizes span:nth-child(n+9){color:#ffe08e;background:#372149}.prizes .out{opacity:.45;text-decoration:line-through}h2{margin:6px 0;font-size:21px}p{line-height:1.5;margin:8px 0;font-weight:normal}.gold{color:#ffdf88;font:bold italic 54px Arial;text-shadow:0 0 16px #ff9e4566}dialog{max-width:320px;color:white}dialog::backdrop{background:#04041ace}
+
+main:has(.hero){padding-block:0 8px;background:#080d32;gap:10px;justify-content:space-between}
+.hero{margin-inline:max(-4vw,-18px)}
+.hero img{max-height:max(275px,calc(100svh - 300px));object-fit:contain}
+.hero:after{background:linear-gradient(transparent 94%,#080d32)}
+.host{text-align:left;padding:4px 10px 4px 0;min-height:100px}
+.host .sprite{width:clamp(78px,24vw,90px)}
+.host p{margin:4px 0 0;font-weight:bold;line-height:1.25}
+.prompt{height:44px;font-size:17px}
+.prompt span{color:#ffda76;font-size:14px}
+main:has(.host){padding-block:6px;gap:6px}
+@media(max-height:740px){main:has(.host) .grid:not(.prizes){width:min(100%,46svh);align-self:center;gap:6px}.prizes span{padding:3px 0}.host{min-height:84px;font-size:14px}.host .sprite{width:74px}.hero+p{margin:0}}
+@media(max-height:640px){main:has(.host) .grid:not(.prizes){width:min(100%,40svh)} .panel:has(.prizes){padding:4px}.prizes{margin-top:3px;gap:3px}main:has(.rei){gap:6px;padding-block:4px}.rei{width:140px}}
 </style>
 <main></main><dialog class=panel><h2></h2><p></p><form method=dialog><button class="action alt">Close</button></form></dialog>
 <script>
@@ -15,16 +28,25 @@ const m=document.querySelector('main'), prizes=[1,10,50,100,250,500,1000,5000,10
 let held,opened
 function info(title,body){const d=document.querySelector('dialog');d.children[0].textContent=title;d.children[1].textContent=body;d.showModal()}
 function home(){held=0;opened=[];m.innerHTML=`
-<small>✦ &nbsp; Live from Star Arena &nbsp; ✦</small>
-<div class=hero><img src="../concepts/Duo.png" alt="Neon Encore • Aria and Rei share the concert stage"></div>
+<div class=hero><img src="../concepts/Mobile.png" alt="Neon Encore • Aria and Rei share the concert stage"></div>
 <div><small>Tonight’s grand prize</small><div class=gold>1,000,000</div><small>★ Star Credits ★</small><p>Every dream has a price. What's yours?</p></div>
 <button class=action onclick="board()">▶︎ &nbsp; PLAY</button>
 <div class=row><button onclick="info('Your debut','After years of playing tiny venues, you’ve earned a shot at funding your first album. Aria is cheering you on. Producer Rei wants to buy your capsule. How much is your dream worth?')">✦ Story</button><button onclick="info('How to play','Keep one capsule sealed. Open four others and hope for low values. Then weigh Rei’s offer. This preview uses fixed prizes and ends after the first offer.')">ⓘ How to play</button></div>`}
 function header(){let h=[30,50,70,90,100][opened.length];return `<div class=row><button aria-label="Title screen" onclick="home()" style="min-width:44px;font-size:26px">‹</button><small>Act 01</small><div class=meter><div style="width:${h}%"></div></div><small>Hype ${h}%</small></div>`}
 function pick(n){if(!held)held=n;else opened.push(n);board()}
-function board(){let k=opened.length;m.innerHTML=header()+`<div class="row panel" aria-live=polite><div class=sprite style="background-position:${['50% 0','100% 0','50% 0','100% 100%','100% 0'][k]}"></div><div style="flex:1"><small style="color:#ff92cc">Aria • Host</small><h2>${!held?'Choose your capsule':k===4?'Rei is calling!':'Open '+(4-k)+' more'}</h2>${!held?'One holds a million stars!':'★ Keeping #'+held}</div></div>
+function board(){
+let k=opened.length
+const line=!held?'One of these could fund your debut!':[
+  'I’ll guard #'+held+'. Let’s find the small ones!',
+  'Just 10! I spend more on hair bows.',
+  '5,000 gone. That million’s still in play!',
+  'One credit! Did you hear that crowd?',
+  'Only 50! Let’s see what Rei offers.'
+][k]
+m.innerHTML=header()+`<div class="row panel host"><div class=sprite style="background-position:${['50% 0','100% 100%','50% 0','100% 0','100% 100%'][k]}"></div>
+<div><small style="color:#ff92cc">Aria • Host</small><p role=status>${line}</p></div></div>
+<div class="row prompt">${!held?'Choose a capsule to keep':(k===4?'<button style="background:#b21669;border-radius:10px;padding:0 24px" onclick="offer()">See offer ›</button>':'Open '+(4-k)+' more')+'<span>★ Keeping #'+held+'</span>'}</div>
 <div class=grid>${Array.from({length:16},(_,i)=>{let n=i+1,j=opened.indexOf(n);return j>=0?`<button disabled class=gone>${fmt(demo[j])}</button>`:`<button class="orb ${held===n?'held':''}" ${held===n||k===4?'disabled':''} onclick="pick(${n})"><b>${String(n).padStart(2,'0')}</b></button>`}).join('')}</div>
-${k===4?'<button class=action onclick="offer()">SEE OFFER ›</button>':''}
 <div class=panel><small>★ &nbsp; Star Credits &nbsp; ★</small><div class="grid prizes">${prizes.map(n=>`<span class="${demo.slice(0,k).includes(n)?'out':''}">${fmt(n)}</span>`).join('')}</div></div>`}
 function offer(){m.innerHTML=header()+`<div><small>✦ &nbsp; Rei • Executive Producer &nbsp; ✦</small><div class="sprite rei"></div><div class=panel>“Enough for your first single. Tempted?”</div></div><div><small>Encore bonus • Capsule #${held}</small><div class=gold>68,000</div><small>★ Star Credits ★</small></div><button class=action onclick="finish(true)">TAKE THE OFFER</button><button class="action alt" onclick="finish(false)">KEEP PERFORMING</button><button onclick="board()">Review prizes</button>`}
 function finish(take){home();info(take?'Offer accepted':'On to Act 02',take?'You secured 68,000 Star Credits. This ends the preview.':'You kept your capsule. The preview ends here, before round two.')}
