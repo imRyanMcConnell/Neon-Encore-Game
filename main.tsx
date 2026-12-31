@@ -237,11 +237,71 @@ function App() {
         >
           ‹
         </button>
-        <small>Act 0{round + 1}</small>
-        <div className="meter">
-          <div style={{ width: hype + "%" }} />
-        </div>
-        <small>Hype {hype}%</small>
+        {phase === "final" ? (
+          <small style={{ marginRight: 12 }}>✦ Final Encore ✦</small>
+        ) : (
+          <>
+            <small>Act 0{round + 1}</small>
+            <button
+              className={"crowd" + (hype === 100 ? " boosted" : "")}
+              onClick={(e) =>
+                (
+                  e.currentTarget.nextElementSibling as HTMLDialogElement
+                ).showModal()
+              }
+              aria-haspopup="dialog"
+            >
+              <span className="row">
+                <span>Hype {hype}%</span>
+                <span className="meter">
+                  <div style={{ width: hype + "%" }} />
+                </span>
+                <span aria-live="polite">
+                  {s.hypeDelta != null
+                    ? (s.hypeDelta > 0 ? "+" : "") + s.hypeDelta
+                    : ""}
+                </span>
+                ⓘ
+              </span>
+              <span>
+                {hype === 100
+                  ? phase === "offer"
+                    ? "★ Encore boost applied"
+                    : "★ +10% offer boost locked"
+                  : "100 hype = +10% offer"}
+              </span>
+            </button>
+            <dialog className="panel" aria-label="Crowd hype">
+              <h2>Crowd hype</h2>
+              <p>
+                Start at 30. Each reveal depends on where the prize ranks among
+                the sealed capsules just before you open it.
+              </p>
+              <div className="summary">
+                <div className="row">
+                  Lower half <b>+20</b>
+                </div>
+                <div className="row">
+                  Middle prize <b>0</b>
+                </div>
+                <div className="row">
+                  Upper half <b>−10</b>
+                </div>
+              </div>
+              <p>
+                Reach 100 to lock in a 10% boost to Rei’s next offer. It can’t
+                exceed the largest remaining prize.
+              </p>
+              <p>
+                Hype carries over between acts. After a boosted offer it resets
+                to 30.
+              </p>
+              <form method="dialog">
+                <button className="action">Got it</button>
+              </form>
+            </dialog>
+          </>
+        )}
       </div>
       {failed && <small>Storage unavailable • session only</small>}
     </>
@@ -303,12 +363,22 @@ function App() {
     return (
       <main>
         {header}
-        <small>Final Encore</small>
+
         {portrait(2, "big")}
         <h2>Keep it or swap?</h2>
-        <div className="panel">
-          Remaining prizes<p>{left.map(fmt).join("   •   ")}</p>
-        </div>
+        <section className="duel">
+          <small>✦ Remaining prizes ✦</small>
+          <div className="pair">
+            {left.map((value) => (
+              <div key={value}>
+                <span>★</span>
+                {fmt(value)}
+              </div>
+            ))}
+            <i>OR</i>
+          </div>
+          <p>Each capsule holds one of these prizes.</p>
+        </section>
         <button className="action" onClick={() => act("keep")}>
           KEEP #{held + 1}
         </button>
@@ -338,10 +408,20 @@ function App() {
           </div>
         </div>
         <div>
-          <small>
-            {hype === 100 ? "Encore bonus • " : ""}Offer for #{held + 1}
-          </small>
+          <small>Offer for #{held + 1}</small>
           <div className="gold">{fmt(offers[round])}</div>
+          {hype === 100 && (
+            <div className="receipt">
+              {s.bonusCredits == null
+                ? "Encore boost applied"
+                : s.bonusCredits === 0
+                  ? "Offer capped at top prize"
+                  : fmt(offers[round] - s.bonusCredits) +
+                    " + " +
+                    fmt(s.bonusCredits) +
+                    " Encore bonus"}
+            </div>
+          )}
           <small>★ Star Credits ★</small>
         </div>
         <button className="action" onClick={() => act("accept")}>

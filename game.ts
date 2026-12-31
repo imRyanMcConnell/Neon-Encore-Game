@@ -31,6 +31,8 @@ export type State = {
   opened: number[];
   round: number;
   hype: number;
+  hypeDelta?: number;
+  bonusCredits?: number;
   offers: number[];
   phase: "board" | "offer" | "final" | "result";
   win: number;
@@ -78,6 +80,7 @@ export function move(state: State, a: number | string): State {
         100,
         Math.max(0, s.hype + (side > 0 ? 20 : side < 0 ? -10 : 0)),
       );
+    s.hypeDelta = s.hype - state.hype;
     s.opened = [...s.opened, a];
     if (s.opened.length === stops[r]) {
       const left = remaining(s),
@@ -85,10 +88,10 @@ export function move(state: State, a: number | string): State {
       const ratio =
         [0.4, 0.55, 0.65, 0.75, 0.85, 0.95][r] + Math.random() * 0.1 - 0.05;
       const amount = Math.round(avg * ratio * (s.hype === 100 ? 1.1 : 1));
-      s.offers = [
-        ...s.offers,
-        Math.max(left[0], Math.min(left[left.length - 1], amount)),
-      ];
+      const clampOffer = (n: number) =>
+        Math.max(left[0], Math.min(left[left.length - 1], n));
+      s.bonusCredits = clampOffer(amount) - clampOffer(Math.round(avg * ratio));
+      s.offers = [...s.offers, clampOffer(amount)];
     }
     return s;
   }
@@ -99,6 +102,8 @@ export function move(state: State, a: number | string): State {
     if (a === "decline")
       return {
         ...s,
+        hypeDelta: undefined,
+        bonusCredits: undefined,
         hype: s.hype === 100 ? 30 : s.hype,
         phase: r === 5 ? "final" : "board",
         round: Math.min(5, r + 1),
