@@ -415,11 +415,11 @@ function App() {
     );
   if (phase === "offer")
     return (
-      <main>
+      <main className="offer">
         {header}
-        <div>
+        <div className="producer">
           <small>✦ Rei • Executive Producer ✦</small>
-          {portrait([5, 1, 4, 0, 3, 1][round], "rei")}
+          <div className="portraitSlot">{portrait([5, 1, 4, 0, 3, 1][round], "rei")}</div>
           <div className="panel">
             {
               [

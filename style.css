@@ -643,3 +643,47 @@ main:has(.crowd) > .row:first-child {
     }
   }
 }
+
+/* Give the controls their natural height and fit Rei into the remaining space. */
+main.offer {
+  height: 100dvh;
+  overflow-y: auto;
+  gap: clamp(6px, 1.45svh, 14px);
+  padding-block: clamp(5px, 1.6svh, 20px);
+}
+.offer > * { flex-shrink: 0; }
+.offer .producer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  justify-content: center;
+  gap: 4px;
+}
+.portraitSlot {
+  container-type: size;
+  flex: 1;
+  min-height: 80px;
+  max-height: 340px;
+  display: grid;
+  place-items: center;
+}
+.portraitSlot .rei { width: min(80%, 100cqh); }
+@media (max-height: 660px) {
+  main.offer { gap: 6px; padding-block: 4px; }
+  .offer .action { min-height: 48px; font-size: 18px; }
+  .offer .gold { font-size: 44px; }
+  .producer .panel { padding: 8px; font-size: 14px; }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  main.offer {
+    width: min(100%, 850px);
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    grid-template-rows: auto 1fr auto auto auto;
+    column-gap: 18px;
+  }
+  .offer > .row { grid-column: 1 / -1; }
+  .offer .producer { grid-row: 2 / 6; }
+  .offer .gold { font-size: 36px; }
+  .offer .receipt { margin: 0; font-size: 12px; }
+}
