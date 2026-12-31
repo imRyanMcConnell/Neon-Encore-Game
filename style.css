@@ -525,3 +525,121 @@ main:has(.duel) .big {
     width: min(100%, 39svh);
   }
 }
+.sound {
+  font-size: 22px;
+  color: #99efff;
+  width: 44px;
+  flex: none;
+}
+.audioPanel {
+  width: 270px;
+  padding: 18px;
+}
+.audioPanel > button {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  background: #27194c;
+  border-radius: 10px;
+}
+.audioPanel [aria-pressed="true"] {
+  color: #8df6ff;
+}
+main:has(.crowd) > .row:first-child {
+  gap: 4px;
+}
+@media (max-width: 370px) {
+  main:has(.crowd) > .row:first-child small {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  .crowd {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .crowd .row {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb.opening {
+    z-index: 2;
+    animation: charge 0.47s both;
+  }
+  .orb.opening:after {
+    content: "✦";
+    position: absolute;
+    color: white;
+    font-size: 56px;
+    z-index: 3;
+    animation: burst 0.47s both;
+  }
+  @keyframes charge {
+    45% {
+      transform: translateY(-6px) scale(1.14);
+      filter: brightness(1.6);
+    }
+    100% {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 10%,
+        0 10%,
+        0 90%,
+        100% 90%,
+        100% 100%,
+        0 100%
+      );
+      opacity: 0.3;
+    }
+    0%,
+    45% {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 50%,
+        0 50%,
+        0 50%,
+        100% 50%,
+        100% 100%,
+        0 100%
+      );
+    }
+  }
+  @keyframes burst {
+    0% {
+      opacity: 0;
+      transform: scale(0.1);
+    }
+    50% {
+      transform: scale(1.6);
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  .host .sprite,
+  .rei,
+  .big {
+    animation:
+      pop 0.35s ease-out,
+      float 3s 0.35s ease-in-out infinite;
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -3px;
+    }
+  }
+  .winnings {
+    animation:
+      pop 0.6s ease-out,
+      shine 2s infinite;
+  }
+  @keyframes shine {
+    50% {
+      text-shadow: 0 0 24px #ffba42;
+    }
+  }
+}

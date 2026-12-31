@@ -10,6 +10,7 @@ import {
   endings,
   type State,
 } from "./game";
+import { useSound, reveal } from "./sound";
 import art from "./concepts/Mobile.png";
 const fmt = (n: number) => n.toLocaleString("en-US");
 const key = "neon-encore-v1";
@@ -65,6 +66,10 @@ function App() {
     [page, show] = useState(data.game ? "game" : "home"),
     [slide, step] = useState(0),
     [failed, warn] = useState(false);
+  const sound = useSound(page === "game" ? data.game?.phase || "stage" : page);
+  const [opening, animate] = useState(-1);
+  const timer = React.useRef<number | undefined>(undefined);
+  React.useEffect(() => () => clearTimeout(timer.current), []);
   function save(next: typeof initial) {
     set(next);
     try {
@@ -82,6 +87,8 @@ function App() {
     show("intro");
   }
   function home() {
+    clearTimeout(timer.current);
+    animate(-1);
     show("home");
   }
   const active = data.game && data.game.phase !== "result";
@@ -105,6 +112,7 @@ function App() {
           {active ? "RESUME" : "▶︎  PLAY"}
         </button>
         <nav className="row">
+          {sound}
           <button
             onClick={() => {
               step(0);
@@ -209,6 +217,23 @@ function App() {
     );
   const s = data.game!,
     { deck, held, opened, round, hype, offers, phase, win } = s;
+  function pick(i: number) {
+    if (opening !== -1) return;
+    if (held === -1) {
+      act(i);
+      return;
+    }
+    reveal();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      act(i);
+      return;
+    }
+    animate(i);
+    timer.current = window.setTimeout(() => {
+      animate(-1);
+      act(i);
+    }, 460);
+  }
   function act(a: string | number) {
     const next = move(s, a);
     if (next === s) return;
@@ -237,6 +262,7 @@ function App() {
         >
           ‹
         </button>
+        {sound}
         {phase === "final" ? (
           <small style={{ marginRight: 12 }}>✦ Final Encore ✦</small>
         ) : (
@@ -321,7 +347,7 @@ function App() {
         {portrait(win >= 100000 ? 5 : 1, "big")}
         <div>
           <h2>{endings[ending(win)]}</h2>
-          <div className="gold">{fmt(win)}</div>
+          <div className="gold winnings">{fmt(win)}</div>
           <small>★ Star Credits ★</small>
           <p>
             {
@@ -496,10 +522,12 @@ function App() {
             </button>
           ) : (
             <button
-              className={"orb " + (held === i ? "held" : "")}
+              className={
+                "orb " + (held === i ? "held" : opening === i ? "opening" : "")
+              }
               key={i}
-              disabled={!count || held === i}
-              onClick={() => act(i)}
+              disabled={!count || held === i || opening !== -1}
+              onClick={() => pick(i)}
             >
               <b>{String(i + 1).padStart(2, "0")}</b>
             </button>
